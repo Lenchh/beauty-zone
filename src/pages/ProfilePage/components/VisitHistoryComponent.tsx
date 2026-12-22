@@ -35,6 +35,17 @@ export function VisitHistoryComponent(): JSX.Element {
       );
     });
   };
+
+  const formatBookingDateTime = (timeISO: string) => {
+    const dateObj = new Date(timeISO);
+    const formattedDate = dateObj.toLocaleDateString('uk-UA');
+    const formattedTime = dateObj.toLocaleTimeString('uk-UA', {
+      hour: '2-digit',
+      minute: '2-digit',
+    });
+
+    return `${formattedDate}, ${formattedTime}`;
+  };
   return (
     <div className={profileStyle.historyBookingsTable}>
       <div className={profileStyle.futureBookings}>
@@ -44,12 +55,12 @@ export function VisitHistoryComponent(): JSX.Element {
             <div key={booking.id} className={profileStyle.bookingCard}>
               {userInfo?.role === 'admin' ? (
                 <p>
-                  {booking.date.substring(0, 10)}, {booking.time.substring(11, 16)} - {booking.procedure.title} -{' '}
-                  {booking.user?.name} {booking.user?.surname} {booking.user?.email}
+                  {formatBookingDateTime(booking.time)} — {booking.procedure.title} - {booking.user?.name}{' '}
+                  {booking.user?.surname} ({booking.user?.email})
                 </p>
               ) : (
                 <p>
-                  {booking.date.substring(0, 10)}, {booking.time.substring(11, 16)} - {booking.procedure.title}
+                  {formatBookingDateTime(booking.time)} — {booking.procedure.title}
                 </p>
               )}
               <button onClick={() => openModalWindow(booking)}>Скасувати</button>
@@ -68,13 +79,13 @@ export function VisitHistoryComponent(): JSX.Element {
             <div key={booking.id} className={profileStyle.bookingCard}>
               {userInfo?.role === 'admin' ? (
                 <p>
-                  {booking.date.substring(0, 10)}, {booking.time.substring(11, 16)} - {booking.procedure.title} -{' '}
-                  {booking.user?.name} {booking.user?.surname} {booking.user?.email}
+                  {formatBookingDateTime(booking.time)} — {booking.procedure.title} - {booking.user?.name}{' '}
+                  {booking.user?.surname} ({booking.user?.email}){booking.status === 'cancelled' && ' — СКАСОВАНО'}
                 </p>
               ) : (
                 <p>
-                  {booking.date.substring(0, 10)}, {booking.time} - {booking.procedure.title} -{' '}
-                  {booking.status === 'cancelled' && 'СКАСОВАНО'}
+                  {formatBookingDateTime(booking.time)} — {booking.procedure.title}
+                  {booking.status === 'cancelled' && ' — СКАСОВАНО'}
                 </p>
               )}
             </div>

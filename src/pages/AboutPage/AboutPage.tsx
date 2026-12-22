@@ -142,11 +142,13 @@ export function AboutPage(): JSX.Element {
         <h2>
           Наші <span className="bold-blue">спеціалісти</span>{' '}
         </h2>
-        <div className={aboutStyle.benefitsBlocks}>
-          {specialists?.map((specialist) => (
-            <CardSpecialist specialist={specialist} key={specialist.id} />
-          ))}
-        </div>
+        {specialists && (
+          <div className={aboutStyle.benefitsBlocks}>
+            {specialists.map((specialist) => (
+              <CardSpecialist specialist={specialist} key={specialist.id} setSpecialists={setSpecialists} />
+            ))}
+          </div>
+        )}
         {userInfo?.role === 'admin' && (
           <Link
             to={'/aboutUs/addSpecialists'}

@@ -142,7 +142,8 @@ export function ModalWindow(): JSX.Element {
       return;
     }
     try {
-      const combinedDateTime = `${formData.date}T${formData.time}:00.000Z`;
+      const localDate = new Date(`${formData.date}T${formData.time}:00`);
+      const combinedDateTime = localDate.toISOString();
       const bookingData = {
         procedureId: currentProcedure?.id,
         date: formData.date,

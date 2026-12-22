@@ -17,8 +17,8 @@ export function AddProcedureWindow({ openModalWindow }: props): JSX.Element {
     duration: '',
     category: '',
     description: '',
-    imgUrl: '',
   });
+  const [imageFile, setImageFile] = useState<File | null>(null);
   const [isSubmitted, setIsSubmitted] = useState(false);
   const navigate = useNavigate();
 
@@ -42,14 +42,40 @@ export function AddProcedureWindow({ openModalWindow }: props): JSX.Element {
   };
 
   const handleDescChange = (e: ChangeEvent<HTMLTextAreaElement> | ChangeEvent<HTMLInputElement>) => {
-    if (/^[0-8а-яА-ЯіІїЇєЄґҐ '’-]*$/.test(e.target.value)) {
-      setProcedureInfo((prev) => ({ ...prev, description: e.target.value }));
+    if (/^[0-9а-яА-ЯіІїЇєЄґҐ '’.-]*$/.test(e.target.value)) {
+      const { name, value } = e.target;
+      setProcedureInfo((prev) => ({ ...prev, [name]: value }));
     }
   };
 
-  const handleImgUrlChange = (e: ChangeEvent<HTMLInputElement>) => {
+  const handlePriceChange = (e: ChangeEvent<HTMLInputElement>) => {
     const { name, value } = e.target;
     setProcedureInfo((prev) => ({ ...prev, [name]: value }));
+  };
+
+  const handleFileChange = (e: ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0] ?? null;
+
+    if (!file) {
+      setImageFile(null);
+      return;
+    }
+
+    if (!file.type.startsWith('image/')) {
+      toastInfo('Оберіть файл зображення (JPG, PNG, WebP тощо).', 'Некоректний файл');
+      e.target.value = '';
+      setImageFile(null);
+      return;
+    }
+
+    if (file.size > 5 * 1024 * 1024) {
+      toastInfo('Розмір зображення не повинен перевищувати 5 МБ.', 'Завеликий файл');
+      e.target.value = '';
+      setImageFile(null);
+      return;
+    }
+
+    setImageFile(file);
   };
 
   const handleSubmit = async () => {
@@ -60,14 +86,21 @@ export function AddProcedureWindow({ openModalWindow }: props): JSX.Element {
       newProcedure.duration.length <= 0 ||
       newProcedure.category.length <= 0 ||
       newProcedure.description.length <= 0 ||
-      newProcedure.imgUrl.length <= 0
+      !imageFile
     ) {
       toastInfo('Введіть коректні дані.', 'Некоректні дані');
       return;
     }
     console.log(newProcedure);
+    const formData = new FormData();
+    formData.append('title', newProcedure.title);
+    formData.append('price', String(newProcedure.price));
+    formData.append('duration', newProcedure.duration);
+    formData.append('category', newProcedure.category);
+    formData.append('description', newProcedure.description);
+    formData.append('image', imageFile);
     try {
-      await instance.post('/api/procedures', newProcedure);
+      await instance.post('/api/procedures', formData);
       toastSuccess('Дані збережено.', 'Процедуру створено.');
       // eslint-disable-next-line @typescript-eslint/no-explicit-any
     } catch (error: any) {
@@ -99,7 +132,7 @@ export function AddProcedureWindow({ openModalWindow }: props): JSX.Element {
             name="price"
             placeholder="Ціна процедури"
             value={newProcedure.price}
-            onChange={handleImgUrlChange}
+            onChange={handlePriceChange}
             style={isSubmitted && newProcedure.price <= 0 ? { borderColor: 'red' } : { borderColor: '#2b7fff' }}
           />
         </div>
@@ -140,12 +173,11 @@ export function AddProcedureWindow({ openModalWindow }: props): JSX.Element {
         </div>
         <div className={modalStyle.inputContainer}>
           <input
-            type="text"
-            name="imgUrl"
-            placeholder="Посилання на зображення процедури"
-            value={newProcedure.imgUrl}
-            onChange={handleImgUrlChange}
-            style={isSubmitted && newProcedure.imgUrl.length <= 0 ? { borderColor: 'red' } : { borderColor: '#2b7fff' }}
+            type="file"
+            name="image"
+            accept="image/*"
+            onChange={handleFileChange}
+            style={isSubmitted && !imageFile ? { borderColor: 'red' } : { borderColor: '#2b7fff' }}
           />
         </div>
         <button type="button" onClick={handleSubmit} className={modalStyle.saveButton}>

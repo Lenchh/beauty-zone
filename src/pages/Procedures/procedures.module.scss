@@ -96,16 +96,30 @@
   box-shadow: 0 0 20px var(--secondary-color);
 }
 
+// .moreDetails {
+//   display: flex;
+//   justify-content: center;
+//   align-items: center;
+//   border: 2px solid var(--primary-color);
+//   color: var(--primary-color);
+//   background-color: transparent;
+//   border-radius: 32px;
+//   width: 80%;
+//   height: 40px;
+
+//   &:hover {
+//     background-color: var(--primary-color);
+//     color: var(--bg-color);
+//   }
+// }
+
 .moreDetails {
-  display: flex;
-  justify-content: center;
-  align-items: center;
+  width: fit-content;
   border: 2px solid var(--primary-color);
   color: var(--primary-color);
-  background-color: transparent;
-  border-radius: 32px;
-  width: 80%;
-  height: 40px;
+  border-radius: 24px;
+  background-color: var(--bg-color);
+  padding: 5px;
 
   &:hover {
     background-color: var(--primary-color);

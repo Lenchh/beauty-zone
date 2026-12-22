@@ -1,4 +1,4 @@
-import { useState, type ChangeEvent, type JSX } from 'react';
+import { useEffect, useState, type ChangeEvent, type JSX } from 'react';
 import modalStyle from './addSpecialist.module.scss';
 import { useNavigate } from 'react-router-dom';
 import { toastInfo } from '../../../../toastr/info/toastr-options-info';
@@ -18,10 +18,26 @@ export function AddSpecialistModal({ openModalWindow }: props): JSX.Element {
     specialty: '',
     experience: '',
     description: '',
-    imgUrl: '',
   });
+  const [imageFile, setImageFile] = useState<File | null>(null);
+  const [previewUrl, setPreviewUrl] = useState<string>('');
   const [isSubmitted, setIsSubmitted] = useState(false);
   const navigate = useNavigate();
+
+  useEffect(() => {
+    if (!imageFile) {
+      // eslint-disable-next-line react-hooks/set-state-in-effect
+      setPreviewUrl('');
+      return;
+    }
+
+    const objectUrl = URL.createObjectURL(imageFile);
+    setPreviewUrl(objectUrl);
+
+    return () => {
+      URL.revokeObjectURL(objectUrl);
+    };
+  }, [imageFile]);
 
   const clickToClose = (event: React.MouseEvent<HTMLDivElement>) => {
     if (event.target === event.currentTarget) {
@@ -43,19 +59,40 @@ export function AddSpecialistModal({ openModalWindow }: props): JSX.Element {
   };
 
   const handleExperienceChange = (e: ChangeEvent<HTMLInputElement>) => {
-    if (/^[0-8а-яА-ЯіІїЇєЄґҐ '’-]*$/.test(e.target.value)) {
+    if (/^[0-9а-яА-ЯіІїЇєЄґҐ '’-]*$/.test(e.target.value)) {
       setSpecialistInfo((prev) => ({ ...prev, experience: e.target.value }));
     }
   };
 
   const handleDescChange = (e: ChangeEvent<HTMLTextAreaElement>) => {
-    if (/^[0-8а-яА-ЯіІїЇєЄґҐ '’-]*$/.test(e.target.value)) {
+    if (/^[0-9а-яА-ЯіІїЇєЄґҐ '’.-]*$/.test(e.target.value)) {
       setSpecialistInfo((prev) => ({ ...prev, description: e.target.value }));
     }
   };
 
-  const handleImgUrlChange = (e: ChangeEvent<HTMLInputElement>) => {
-    setSpecialistInfo((prev) => ({ ...prev, imgUrl: e.target.value }));
+  const handleFileChange = (e: ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0] ?? null;
+
+    if (!file) {
+      setImageFile(null);
+      return;
+    }
+
+    if (!file.type.startsWith('image/')) {
+      toastInfo('Оберіть файл зображення (JPG, PNG, WebP тощо).', 'Некоректний файл');
+      e.target.value = '';
+      setImageFile(null);
+      return;
+    }
+
+    if (file.size > 5 * 1024 * 1024) {
+      toastInfo('Розмір зображення не повинен перевищувати 5 МБ.', 'Завеликий файл');
+      e.target.value = '';
+      setImageFile(null);
+      return;
+    }
+
+    setImageFile(file);
   };
 
   const handleSubmit = async () => {
@@ -66,14 +103,21 @@ export function AddSpecialistModal({ openModalWindow }: props): JSX.Element {
       newSpecialist.specialty.length < 5 ||
       newSpecialist.experience.length <= 0 ||
       newSpecialist.description.length < 10 ||
-      newSpecialist.imgUrl.length <= 0
+      !imageFile
     ) {
       toastInfo('Введіть коректні дані.', 'Некоректні дані');
       return;
     }
     console.log(newSpecialist);
+    const formData = new FormData();
+    formData.append('name', newSpecialist.name);
+    formData.append('surname', newSpecialist.surname);
+    formData.append('specialty', newSpecialist.specialty);
+    formData.append('experience', newSpecialist.experience);
+    formData.append('description', newSpecialist.description);
+    formData.append('image', imageFile);
     try {
-      await instance.post('/api/specialists', newSpecialist);
+      await instance.post('/api/specialists', formData);
       toastSuccess('Дані збережено.', 'Спеціаліста створено.');
       // eslint-disable-next-line @typescript-eslint/no-explicit-any
     } catch (error: any) {
@@ -146,17 +190,18 @@ export function AddSpecialistModal({ openModalWindow }: props): JSX.Element {
             }
           />
         </div>
-        <div className={modalStyle.inputContainer}>
-          <input
-            type="text"
-            name="imgUrl"
-            placeholder="Посилання на фото спеціаліста"
-            value={newSpecialist.imgUrl}
-            onChange={handleImgUrlChange}
-            style={
-              isSubmitted && newSpecialist.imgUrl.length <= 0 ? { borderColor: 'red' } : { borderColor: '#2b7fff' }
-            }
-          />
+        <div className={modalStyle.inputImgContainer}>
+          <label className={modalStyle.saveImgButton}>
+            <span>+</span> Додати фото
+            <input
+              type="file"
+              name="image"
+              accept="image/*"
+              onChange={handleFileChange}
+              style={isSubmitted && !imageFile ? { borderColor: 'red' } : { borderColor: '#2b7fff' }}
+            />
+          </label>
+          {previewUrl && <img src={previewUrl} alt="recipe image" className={modalStyle.previewImg} />}
         </div>
         <button type="button" onClick={handleSubmit} className={modalStyle.saveButton}>
           Зберегти

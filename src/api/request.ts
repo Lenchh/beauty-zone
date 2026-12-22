@@ -6,9 +6,7 @@ import { logOutUser } from '../featchers/slices/authSlice';
 
 const instance = axios.create({
   baseURL: import.meta.env.VITE_API_URL || 'http://localhost:3000/api',
-  headers: {
-    'Content-Type': 'application/json',
-  },
+  headers: {},
 });
 
 let activeRequests = 0;
@@ -40,7 +38,7 @@ instance.interceptors.response.use(
   },
   (error) => {
     nProgress.done();
-    if (error.response && error.response.status === 401) {
+    if (error.response && (error.response.status === 401 || error.response.status === 403)) {
       localStorage.removeItem('token');
       localStorage.removeItem('role');
       localStorage.setItem('isSessionExpired', 'true');

@@ -124,8 +124,12 @@ export function ProceduresPage(): JSX.Element {
             {selectedFilters.length > 0
               ? procedures
                   ?.filter((procedure) => selectedFilters.includes(procedure.category))
-                  .map((procedure) => <ProcedureBlock procedure={procedure} key={procedure.id} />)
-              : procedures?.map((procedure) => <ProcedureBlock procedure={procedure} key={procedure.id} />)}
+                  .map((procedure) => (
+                    <ProcedureBlock procedure={procedure} key={procedure.id} setProcedures={setProcedures} />
+                  ))
+              : procedures?.map((procedure) => (
+                  <ProcedureBlock procedure={procedure} key={procedure.id} setProcedures={setProcedures} />
+                ))}
           </div>
         </div>
         {userInfo?.role === 'admin' && (
