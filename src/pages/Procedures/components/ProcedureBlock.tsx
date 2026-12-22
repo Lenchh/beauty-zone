@@ -18,7 +18,7 @@ export function ProcedureBlock({ procedure, setProcedures }: props): JSX.Element
   const userInfo = useAppSelector((state) => state.auth.userInfo);
   const dispatch = useAppDispatch();
 
-  const handleDeleteSpecialist = async (e: React.MouseEvent<HTMLButtonElement>, id: number) => {
+  const handleDeleteSpecialist = async (id: number) => {
     try {
       await instance.delete(`/api/procedures/${procedure.id}`);
       setProcedures((prev) => prev!.filter((item) => item.id !== id));
@@ -48,7 +48,7 @@ export function ProcedureBlock({ procedure, setProcedures }: props): JSX.Element
         {userInfo?.role === 'admin' && (
           <button
             type="button"
-            onClick={(e) => handleDeleteSpecialist(e, procedure.id)}
+            onClick={() => handleDeleteSpecialist(procedure.id)}
             className={procedureStyle.deleteButton}
           >
             Видалити процедуру

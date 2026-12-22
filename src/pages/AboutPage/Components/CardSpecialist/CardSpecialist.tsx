@@ -14,7 +14,7 @@ interface props {
 export function CardSpecialist({ specialist, setSpecialists }: props): JSX.Element {
   const userInfo = useAppSelector((state) => state.auth.userInfo);
 
-  const handleDeleteSpecialist = async (e: React.MouseEvent<HTMLButtonElement>, id: number) => {
+  const handleDeleteSpecialist = async (id: number) => {
     try {
       await instance.delete(`/api/specialists/${specialist.id}`);
       setSpecialists((prev) => prev!.filter((item) => item.id !== id));
@@ -39,7 +39,7 @@ export function CardSpecialist({ specialist, setSpecialists }: props): JSX.Eleme
         {userInfo?.role === 'admin' && (
           <button
             type="button"
-            onClick={(e) => handleDeleteSpecialist(e, specialist.id)}
+            onClick={() => handleDeleteSpecialist(specialist.id)}
             className={specialistStyle.deleteButton}
           >
             Видалити спеціаліста
