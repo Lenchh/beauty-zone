@@ -5,7 +5,7 @@ import { store } from '../featchers/store';
 import { logOutUser } from '../featchers/slices/authSlice';
 
 const instance = axios.create({
-  baseURL: import.meta.env.VITE_API_URL || 'http://localhost:3000/api',
+  baseURL: import.meta.env.VITE_API_URL || 'http://localhost:3000',
   headers: {},
 });
 
