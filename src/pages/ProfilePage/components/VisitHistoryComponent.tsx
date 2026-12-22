@@ -55,8 +55,10 @@ export function VisitHistoryComponent(): JSX.Element {
             <div key={booking.id} className={profileStyle.bookingCard}>
               {userInfo?.role === 'admin' ? (
                 <p>
-                  {formatBookingDateTime(booking.time)} — {booking.procedure.title} - {booking.user?.name}{' '}
-                  {booking.user?.surname} ({booking.user?.email})
+                  {formatBookingDateTime(booking.time)} – {booking.procedure.title} –{' '}
+                  {booking.user
+                    ? `${booking.user.name} ${booking.user.surname} (${booking.user.email})`
+                    : `${booking.guestName} ${booking.guestSurname} (+380${booking.guestPhone})`}
                 </p>
               ) : (
                 <p>
@@ -79,8 +81,11 @@ export function VisitHistoryComponent(): JSX.Element {
             <div key={booking.id} className={profileStyle.bookingCard}>
               {userInfo?.role === 'admin' ? (
                 <p>
-                  {formatBookingDateTime(booking.time)} — {booking.procedure.title} - {booking.user?.name}{' '}
-                  {booking.user?.surname} ({booking.user?.email}){booking.status === 'cancelled' && ' — СКАСОВАНО'}
+                  {formatBookingDateTime(booking.time)} – {booking.procedure.title} –{' '}
+                  {booking.user
+                    ? `${booking.user.name} ${booking.user.surname} (${booking.user.email})`
+                    : `${booking.guestName} ${booking.guestSurname} (+380${booking.guestPhone})`}
+                  {booking.status === 'cancelled' && ' — СКАСОВАНО'}
                 </p>
               ) : (
                 <p>

@@ -1,4 +1,4 @@
-import { useState, type ChangeEvent, type JSX } from 'react';
+import { useEffect, useState, type ChangeEvent, type JSX } from 'react';
 import modalStyle from './addProcedure.module.scss';
 import { useNavigate } from 'react-router-dom';
 import { toastInfo } from '../../../toastr/info/toastr-options-info';
@@ -19,8 +19,24 @@ export function AddProcedureWindow({ openModalWindow }: props): JSX.Element {
     description: '',
   });
   const [imageFile, setImageFile] = useState<File | null>(null);
+  const [previewUrl, setPreviewUrl] = useState<string>('');
   const [isSubmitted, setIsSubmitted] = useState(false);
   const navigate = useNavigate();
+
+  useEffect(() => {
+    if (!imageFile) {
+      // eslint-disable-next-line react-hooks/set-state-in-effect
+      setPreviewUrl('');
+      return;
+    }
+
+    const objectUrl = URL.createObjectURL(imageFile);
+    setPreviewUrl(objectUrl);
+
+    return () => {
+      URL.revokeObjectURL(objectUrl);
+    };
+  }, [imageFile]);
 
   const clickToClose = (event: React.MouseEvent<HTMLDivElement>) => {
     if (event.target === event.currentTarget) {
@@ -171,14 +187,15 @@ export function AddProcedureWindow({ openModalWindow }: props): JSX.Element {
             }
           />
         </div>
-        <div className={modalStyle.inputContainer}>
-          <input
-            type="file"
-            name="image"
-            accept="image/*"
-            onChange={handleFileChange}
+        <div className={modalStyle.inputImgContainer}>
+          <label
+            className={modalStyle.saveImgButton}
             style={isSubmitted && !imageFile ? { borderColor: 'red' } : { borderColor: '#2b7fff' }}
-          />
+          >
+            <span>+</span> Додати фото
+            <input type="file" name="image" accept="image/*" onChange={handleFileChange} />
+          </label>
+          {previewUrl && <img src={previewUrl} alt="recipe image" className={modalStyle.previewImg} />}
         </div>
         <button type="button" onClick={handleSubmit} className={modalStyle.saveButton}>
           Зберегти

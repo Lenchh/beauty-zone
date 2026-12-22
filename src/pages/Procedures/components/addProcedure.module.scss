@@ -80,6 +80,43 @@
   }
 }
 
+.inputImgContainer {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 10px;
+}
+
+.saveImgButton {
+  width: 65%;
+  padding: 10px;
+  background-color: var(--bg-color);
+  border: 2px solid var(--secondary-color);
+  border-radius: 24px;
+  cursor: pointer;
+
+  input {
+    display: none;
+  }
+
+  span {
+    font-weight: bold;
+    color: var(--primary-color);
+  }
+
+  &:hover,
+  &:hover span {
+    background-color: var(--secondary-color);
+    color: var(--bg-color);
+  }
+}
+
+.previewImg {
+  border: 2px solid var(--secondary-color);
+  border-radius: 24px;
+  width: 30%;
+}
+
 .saveButton {
   align-self: flex-end;
   font-size: clamp(13px, 2vw, 17px);
@@ -107,6 +144,9 @@
       width: 75%;
     }
   }
+  .saveImgButton {
+    width: 75%;
+  }
 }
 
 @media screen and (max-width: 768px) {
@@ -125,5 +165,8 @@
     textarea {
       width: 85%;
     }
+  }
+  .saveImgButton {
+    width: 85%;
   }
 }

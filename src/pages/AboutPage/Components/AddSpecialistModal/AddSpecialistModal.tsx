@@ -191,15 +191,12 @@ export function AddSpecialistModal({ openModalWindow }: props): JSX.Element {
           />
         </div>
         <div className={modalStyle.inputImgContainer}>
-          <label className={modalStyle.saveImgButton}>
+          <label
+            className={modalStyle.saveImgButton}
+            style={isSubmitted && !imageFile ? { borderColor: 'red' } : { borderColor: '#2b7fff' }}
+          >
             <span>+</span> Додати фото
-            <input
-              type="file"
-              name="image"
-              accept="image/*"
-              onChange={handleFileChange}
-              style={isSubmitted && !imageFile ? { borderColor: 'red' } : { borderColor: '#2b7fff' }}
-            />
+            <input type="file" name="image" accept="image/*" onChange={handleFileChange} />
           </label>
           {previewUrl && <img src={previewUrl} alt="recipe image" className={modalStyle.previewImg} />}
         </div>
